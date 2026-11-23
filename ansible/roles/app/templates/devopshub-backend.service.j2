@@ -1,0 +1,22 @@
+[Unit]
+Description=DevOpsHub Express Backend API Service
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory={{ app_root }}/backend
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PORT={{ backend_port }}
+Environment=FRONTEND_ORIGIN=*
+
+# Resource limits & safety
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=devopshub-api
+
+[Install]
+WantedBy=multi-user.target

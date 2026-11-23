@@ -1,0 +1,36 @@
+---
+# Install and configure Nginx web server and reverse proxy
+
+- name: Install Nginx
+  apt:
+    name: nginx
+    state: present
+
+- name: Remove default Nginx site configuration
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+
+- name: Deploy DevOpsHub Nginx configuration
+  template:
+    src: devopshub.conf.j2
+    dest: /etc/nginx/sites-available/devopshub.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Enable DevOpsHub site in Nginx
+  file:
+    src: /etc/nginx/sites-available/devopshub.conf
+    dest: /etc/nginx/sites-enabled/devopshub.conf
+    state: link
+
+- name: Test Nginx configuration syntax
+  command: nginx -t
+  changed_when: false
+
+- name: Ensure Nginx is running and enabled on boot
+  service:
+    name: nginx
+    state: reloaded
+    enabled: yes

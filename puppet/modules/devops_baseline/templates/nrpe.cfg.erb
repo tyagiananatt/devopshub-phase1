@@ -1,0 +1,24 @@
+# ==============================================================================
+# NRPE Configuration - Generated & Enforced by Puppet
+# ==============================================================================
+
+log_facility=daemon
+pid_file=/run/nagios/nrpe.pid
+server_port=5666
+nrpe_user=nagios
+nrpe_group=nagios
+allowed_hosts=127.0.0.1,::1,<%= @nagios_server_ip %>
+dont_blame_nrpe=0
+allow_bash_command_substitution=0
+debug=0
+command_timeout=60
+connection_timeout=300
+
+# Nagios Monitoring Commands
+command[check_users]=/usr/lib/nagios/plugins/check_users -w 5 -c 10
+command[check_load]=/usr/lib/nagios/plugins/check_load -r -w .15,.10,.05 -c .30,.25,.20
+command[check_disk_root]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /
+command[check_zombie_procs]=/usr/lib/nagios/plugins/check_procs -w 5 -c 10 -s Z
+command[check_total_procs]=/usr/lib/nagios/plugins/check_procs -w 150 -c 200
+command[check_devopshub_api]=/usr/lib/nagios/plugins/check_http -H 127.0.0.1 -p <%= @app_port %> -u /api/health -e "ok"
+command[check_nginx_http]=/usr/lib/nagios/plugins/check_http -H 127.0.0.1 -p 80

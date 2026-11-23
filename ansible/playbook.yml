@@ -1,0 +1,35 @@
+---
+# ==============================================================================
+# DevOpsHub Master Ansible Playbook
+# Provisions, configures, and deploys DevOpsHub on Ubuntu 22.04 LTS
+# Integrates with: Terraform (inventory), Puppet (compliance), Nagios (monitoring)
+# ==============================================================================
+
+- name: Configure and Deploy DevOpsHub Application Stack
+  hosts: devopshub_servers
+  become: true
+  gather_facts: true
+
+  vars:
+    app_root: "/var/www/devopshub"
+    backend_port: 5000
+    frontend_port: 5173
+    node_version: "22.x"
+    service_name: "devopshub-backend"
+    nagios_server_ip: "127.0.0.1"
+
+  roles:
+    - role: common
+      tags: [common, baseline]
+
+    - role: app
+      tags: [app, backend, frontend]
+
+    - role: nginx
+      tags: [nginx, web]
+
+    - role: puppet_setup
+      tags: [puppet, compliance]
+
+    - role: nagios_client
+      tags: [nagios, monitoring]

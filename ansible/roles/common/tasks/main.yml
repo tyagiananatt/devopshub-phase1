@@ -1,0 +1,48 @@
+---
+# Common system packages and baseline configuration
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install essential baseline utilities
+  apt:
+    name:
+      - curl
+      - wget
+      - git
+      - ufw
+      - htop
+      - tar
+      - unzip
+      - build-essential
+      - python3-pip
+      - net-tools
+    state: present
+
+- name: Allow OpenSSH through UFW
+  ufw:
+    rule: allow
+    name: OpenSSH
+
+- name: Allow HTTP (Port 80) through UFW
+  ufw:
+    rule: allow
+    port: '80'
+    proto: tcp
+
+- name: Allow API (Port 5000) through UFW
+  ufw:
+    rule: allow
+    port: '5000'
+    proto: tcp
+
+- name: Allow Nagios NRPE (Port 5666) through UFW
+  ufw:
+    rule: allow
+    port: '5666'
+    proto: tcp
+
+- name: Enable UFW firewall
+  ufw:
+    state: enabled

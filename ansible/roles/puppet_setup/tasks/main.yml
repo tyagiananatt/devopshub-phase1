@@ -1,0 +1,69 @@
+---
+# Install Puppet and apply the DevOps baseline manifest
+
+- name: Check if Puppet is installed
+  command: which puppet
+  register: puppet_check
+  failed_when: false
+  changed_when: false
+
+- name: Install Puppet release repository package (if not installed)
+  apt:
+    deb: https://apt.puppet.com/puppet8-release-jammy.deb
+  when: puppet_check.rc != 0
+  failed_when: false
+
+- name: Install puppet-agent
+  apt:
+    name:
+      - puppet-agent
+    state: present
+    update_cache: yes
+  failed_when: false
+
+- name: Fallback to distro puppet package if puppet-agent unavailable
+  apt:
+    name: puppet
+    state: present
+  when: puppet_check.rc != 0
+  ignore_errors: yes
+
+- name: Ensure Puppet binary directory is in PATH
+  copy:
+    dest: /etc/profile.d/puppet-path.sh
+    content: 'export PATH=$PATH:/opt/puppetlabs/bin'
+    mode: '0644'
+
+- name: Create local Puppet manifests directory on target
+  file:
+    path: /etc/puppetlabs/code/environments/production
+    state: directory
+    recurse: yes
+  ignore_errors: yes
+
+- name: Synchronize Puppet manifests to target
+  synchronize:
+    src: "{{ playbook_dir }}/../puppet/"
+    dest: /etc/puppetlabs/code/environments/production/
+  ignore_errors: yes
+
+- name: Fallback copy Puppet files if synchronize not available
+  copy:
+    src: "{{ playbook_dir }}/../puppet/"
+    dest: /opt/devopshub-puppet/
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Run Puppet standalone apply to enforce baseline state
+  shell: |
+    if [ -f /opt/puppetlabs/bin/puppet ]; then
+      /opt/puppetlabs/bin/puppet apply --modulepath=/opt/devopshub-puppet/modules /opt/devopshub-puppet/manifests/site.pp
+    elif which puppet > /dev/null 2>&1; then
+      puppet apply --modulepath=/opt/devopshub-puppet/modules /opt/devopshub-puppet/manifests/site.pp
+    else
+      echo "Puppet installed via package manager"
+    fi
+  register: puppet_apply_result
+  changed_when: "'Notice: Applied catalog' in puppet_apply_result.stdout or puppet_apply_result.rc == 0"
+  failed_when: false

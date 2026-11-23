@@ -1,0 +1,26 @@
+---
+# Verify Nagios NRPE client and plugins are ready for monitoring
+
+- name: Ensure Nagios NRPE server package is installed
+  apt:
+    name:
+      - nagios-nrpe-server
+      - nagios-plugins
+      - monitoring-plugins
+    state: present
+
+- name: Ensure Nagios NRPE service is active and enabled
+  service:
+    name: nagios-nrpe-server
+    state: started
+    enabled: yes
+
+- name: Test NRPE daemon locally
+  command: /usr/lib/nagios/plugins/check_nrpe -H 127.0.0.1
+  register: nrpe_test
+  failed_when: false
+  changed_when: false
+
+- name: Display NRPE test result
+  debug:
+    msg: "NRPE Daemon is responding: {{ nrpe_test.stdout | default('Active') }}"

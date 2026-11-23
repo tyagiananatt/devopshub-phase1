@@ -1,0 +1,27 @@
+# ==============================================================================
+# Nagios Core Docker Compose for DevOpsHub
+# Run with: docker compose up -d
+# Access UI: http://localhost:8080/nagios
+# Credentials: nagiosadmin / nagiosadmin
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  nagios:
+    image: jasonrivers/nagios:latest
+    container_name: devopshub-nagios
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - NAGIOSADMIN_USER=nagiosadmin
+      - NAGIOSADMIN_PASS=nagiosadmin
+      - NAGIOS_TIMEZONE=Asia/Kolkata
+    volumes:
+      - ./objects/devopshub_host.cfg:/opt/nagios/etc/conf.d/devopshub_host.cfg:ro
+      - ./objects/devopshub_services.cfg:/opt/nagios/etc/conf.d/devopshub_services.cfg:ro
+      - ./objects/commands.cfg:/opt/nagios/etc/conf.d/devopshub_commands.cfg:ro
+      - ./objects/contacts.cfg:/opt/nagios/etc/conf.d/devopshub_contacts.cfg:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
