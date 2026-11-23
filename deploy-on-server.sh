@@ -1,6 +1,7 @@
 #!/bin/bash
 # ==============================================================================
 # DevOpsHub All-In-One Automated Deployment Script (For Ubuntu 22.04 EC2)
+
 # Runs Ansible and Puppet directly on the provisioned server
 # ==============================================================================
 
